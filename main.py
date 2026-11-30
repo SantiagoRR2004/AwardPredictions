@@ -90,33 +90,41 @@ if __name__ == "__main__":
         )
 
         # Sort and show the PercentageCorrect for each category
-        grouped = (
+        groupedCorrect = (
             categories.groupby("PercentageCorrect")["Award"].apply(list).reset_index()
         )
-        grouped = grouped.sort_values(by="PercentageCorrect", ascending=True)
+        groupedCorrect = groupedCorrect.sort_values(
+            by="PercentageCorrect", ascending=True
+        )
         mainMarkdown.append(premade["questionDifficulty"])
         mainMarkdown.append(
             markdownFunctions.markdownTable(
                 {
                     "Category": [
                         " ".join([f"`{x}`" for x in cats])
-                        for cats in grouped["Award"].tolist()
+                        for cats in groupedCorrect["Award"].tolist()
                     ],
                     "Percentage Correct": [
-                        f"{x:.2%}" for x in grouped["PercentageCorrect"].tolist()
+                        f"{x:.2%}" for x in groupedCorrect["PercentageCorrect"].tolist()
                     ],
                 }
             )
         )
 
         # Sort and show the Entropy for each category
-        categories = categories.sort_values(by=["Entropy", "Award"], ascending=False)
+        groupedEntropy = (
+            categories.groupby("Entropy")["Award"].apply(list).reset_index()
+        )
+        groupedEntropy = groupedEntropy.sort_values(by="Entropy", ascending=False)
         mainMarkdown.append(premade["controversial"])
         mainMarkdown.append(
             markdownFunctions.markdownTable(
                 {
-                    "Category": categories["Award"].tolist(),
-                    "Entropy": [f"{x:.4f}" for x in categories["Entropy"].tolist()],
+                    "Category": [
+                        " ".join([f"`{x}`" for x in cats])
+                        for cats in groupedEntropy["Award"].tolist()
+                    ],
+                    "Entropy": [f"{x:.4f}" for x in groupedEntropy["Entropy"].tolist()],
                 }
             )
         )
