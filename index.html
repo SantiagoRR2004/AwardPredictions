@@ -96,6 +96,55 @@
         contentEl.innerHTML = marked.parse(cleaned, { renderer });
       };
 
+      const alignTableFooters = () => {
+        contentEl.querySelectorAll("table").forEach((table) => {
+          const footerRow = table.tFoot?.rows[0];
+          const bodyRow = table.tBodies[0]?.rows[0];
+          if (!footerRow || !bodyRow) return;
+
+          Array.from(footerRow.cells).forEach((footerCell, index) => {
+            const columnCell = bodyRow.cells[index];
+            if (columnCell) {
+              footerCell.style.textAlign =
+                window.getComputedStyle(columnCell).textAlign;
+            }
+          });
+        });
+      };
+
+      const addLocalTableFooters = () => {
+        contentEl.querySelectorAll("table").forEach((table) => {
+          if (table.tFoot || !table.tHead) return;
+
+          const headerRow = table.tHead.rows[0];
+          if (!headerRow) return;
+
+          const footer = table.createTFoot();
+          const footerRow = footer.insertRow();
+          footerRow.style.fontWeight = "bold";
+
+          Array.from(headerRow.cells).forEach((_, index) => {
+            const cell = footerRow.insertCell();
+            const values = Array.from(table.tBodies[0]?.rows || [])
+              .map((row) => parseFloat(row.cells[index]?.textContent.trim()))
+              .filter((value) => !Number.isNaN(value));
+
+            if (values.length > 0) {
+              const average =
+                values.reduce((total, value) => total + value, 0) /
+                values.length;
+              cell.textContent = average.toFixed(2).replace(/\.?0+$/, "");
+            }
+          });
+        });
+      };
+
+      const tableObserver = new MutationObserver(() => {
+        addLocalTableFooters();
+        alignTableFooters();
+      });
+      tableObserver.observe(contentEl, { childList: true, subtree: true });
+
       const loadMarkdown = (path, { push } = { push: false }) => {
         fetch(path)
           .then((response) => {
@@ -162,9 +211,11 @@
   <script>
     const currentUrl = window.location.href;
     const urlParts = new URL(currentUrl);
-    const username = urlParts.hostname.split(".")[0];
-    const script = document.createElement("script");
-    script.src = `https://${username}.github.io/scripts/tableFunctions.js`;
-    document.head.appendChild(script);
+    if (!["localhost", "127.0.0.1", "::1"].includes(urlParts.hostname)) {
+      const username = urlParts.hostname.split(".")[0];
+      const script = document.createElement("script");
+      script.src = `https://${username}.github.io/scripts/tableFunctions.js`;
+      document.head.appendChild(script);
+    }
   </script>
 </html>
