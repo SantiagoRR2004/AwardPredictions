@@ -13,7 +13,8 @@ if __name__ == "__main__":
     os.makedirs(GOTYDirectory, exist_ok=True)
     os.makedirs(docsFolder, exist_ok=True)
 
-    mainREADME = "# Game of the Year\n\n## Different years\n\n"
+    premade = markdownFunctions.loadMarkdownParts()
+    mainREADME = premade["main"]
 
     for file in os.listdir(GOTYDirectory):
         completePath = os.path.join(GOTYDirectory, file)
@@ -66,7 +67,6 @@ if __name__ == "__main__":
         )
 
         # Load the different premade Markdown parts
-        premade = markdownFunctions.loadMarkdownParts()
         mainMarkdown = [premade["beginning"]]
 
         # Sort and show the Correct for each participant
@@ -133,7 +133,7 @@ if __name__ == "__main__":
         with open(os.path.join(docsFolder, f"{file}.md"), "w") as f:
             f.write("\n".join(mainMarkdown))
 
-        mainREADME += f"- ### [{file}](./docs/{file}.md)\n"
+        mainREADME += f"\n- ### [{file}](./docs/{file}.md)\n"
 
     # Save the main README
     with open(os.path.join(currentDirectory, "README.md"), "w") as f:
