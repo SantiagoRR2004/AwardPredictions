@@ -14,6 +14,4 @@ The best way to create the Google Sheet is to set up a Google Form with each spe
 
 ## Different awards
 
-- ### [2026](./docs/2026.md)
-
 - ### [2025](./docs/2025.md)
