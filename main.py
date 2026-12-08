@@ -1,4 +1,5 @@
 from scipy.stats import entropy
+from urllib.parse import quote
 import markdownFunctions
 import pandas as pd
 import json
@@ -7,17 +8,20 @@ import os
 if __name__ == "__main__":
 
     currentDirectory = os.path.dirname(os.path.abspath(__file__))
-    GOTYDirectory = os.path.join(currentDirectory, "GOTY")
+    awardsDirectory = os.path.join(currentDirectory, "awards")
     docsFolder = os.path.join(currentDirectory, "docs")
 
-    os.makedirs(GOTYDirectory, exist_ok=True)
+    os.makedirs(awardsDirectory, exist_ok=True)
     os.makedirs(docsFolder, exist_ok=True)
 
     premade = markdownFunctions.loadMarkdownParts()
     mainREADME = premade["main"]
 
-    for file in os.listdir(GOTYDirectory):
-        completePath = os.path.join(GOTYDirectory, file)
+    files = os.listdir(awardsDirectory)
+    files.sort()
+
+    for file in files:
+        completePath = os.path.join(awardsDirectory, file)
 
         # Remove .json
         file = file[: -len(".json")]
@@ -67,7 +71,7 @@ if __name__ == "__main__":
         )
 
         # Load the different premade Markdown parts
-        mainMarkdown = [premade["beginning"]]
+        mainMarkdown = [premade["beginning"].replace("{award}", file)]
 
         # Sort and show the Correct for each participant
         guesses = guesses.sort_values(
@@ -133,7 +137,8 @@ if __name__ == "__main__":
         with open(os.path.join(docsFolder, f"{file}.md"), "w") as f:
             f.write("\n".join(mainMarkdown))
 
-        mainREADME += f"\n- ### [{file}](./docs/{file}.md)\n"
+        url = f"./docs/{quote(file)}.md"
+        mainREADME += f"\n- ### [{file}]({url})\n"
 
     # Save the main README
     with open(os.path.join(currentDirectory, "README.md"), "w") as f:
