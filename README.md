@@ -15,3 +15,5 @@ The best way to create the Google Sheet is to set up a Google Form with each spe
 ## Different awards
 
 - ### [GOTY 2025](./docs/GOTY%202025.md)
+
+- ### [GOTY 2026](./docs/GOTY%202026.md)
